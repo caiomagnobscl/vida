@@ -1,0 +1,5 @@
+/* Só é carregada quando o JavaScript está desligado (<noscript> no <head> do index.html):
+   sem ele o catálogo nunca carrega, então "Carregando…" seria uma promessa falsa (B-12). */
+#carregando {
+  display: none;
+}
