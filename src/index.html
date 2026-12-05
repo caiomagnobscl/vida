@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>VIDA — Verificador Inteligente de Dados Assistenciais</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <noscript><link rel="stylesheet" href="css/sem-js.css" /></noscript>
+  </head>
+  <body>
+    <header class="topo">
+      <h1 class="marca">VIDA</h1>
+      <p class="subtitulo">Verificador Inteligente de Dados Assistenciais</p>
+    </header>
+    <main id="app" tabindex="-1">
+      <p id="carregando">Carregando o catálogo de regras…</p>
+      <noscript>
+        <p class="sem-js">
+          O VIDA precisa do JavaScript ativado no navegador para funcionar. Ative-o e recarregue a
+          página.
+        </p>
+      </noscript>
+    </main>
+    <dialog id="painel" class="painel" aria-labelledby="painel-titulo"></dialog>
+    <footer class="rodape">
+      <p id="aviso-alcance">
+        O VIDA verifica a completude declarada pelo profissional. Não é autorização, aprovação nem
+        priorização pela regulação (RN07).
+      </p>
+      <p id="info-versao"></p>
+      <p><a href="gestao.html">Área de gestão (mantenedor do catálogo e gestor)</a></p>
+    </footer>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>
