@@ -1,0 +1,17 @@
+{
+  "name": "vida",
+  "version": "0.5.0",
+  "private": true,
+  "description": "VIDA — Verificador Inteligente de Dados Assistenciais (COMP0503/UFS, equipe P2602). Servidor sem dependências externas: só o Node.js.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning servidor/iniciar.js",
+    "test": "npm --prefix tests test",
+    "validar:catalogo": "node ferramentas/validar-catalogo.js",
+    "conferir:modelos": "node ferramentas/conferir-modelos.js",
+    "conferir:codigo": "node --disable-warning=ExperimentalWarning ferramentas/conferir-modelo-codigo.js"
+  }
+}
