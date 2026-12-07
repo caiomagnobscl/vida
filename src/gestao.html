@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>VIDA — Gestão do catálogo e painel</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="css/estilos.css" />
+    <link rel="stylesheet" href="css/gestao.css" />
+    <noscript><link rel="stylesheet" href="css/sem-js.css" /></noscript>
+  </head>
+  <body class="pagina-gestao">
+    <header class="topo">
+      <h1 class="marca">VIDA</h1>
+      <p class="subtitulo">Gestão do catálogo de regras e painel de completude</p>
+      <div id="barra-usuario" class="barra-usuario"></div>
+    </header>
+    <main id="gestao" class="gestao" tabindex="-1">
+      <p id="carregando">Carregando…</p>
+      <noscript>
+        <p class="sem-js">
+          A área de gestão precisa do JavaScript ativado no navegador para funcionar. Ative-o e
+          recarregue a página.
+        </p>
+      </noscript>
+    </main>
+    <footer class="rodape">
+      <p><a href="./">Ir para o verificador de encaminhamentos</a></p>
+      <p id="info-versao"></p>
+    </footer>
+    <script type="module" src="js/gestao.js"></script>
+  </body>
+</html>

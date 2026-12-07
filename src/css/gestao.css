@@ -1,0 +1,256 @@
+/* Área de gestão (gestao.html). Só usa as cores de estilos.css, cujo contraste é verificado por
+   tests/quality/contraste.test.js; aqui não entra nenhuma cor nova (tests/quality/pagina-gestao.test.js). */
+.gestao,
+.pagina-gestao .rodape {
+  max-width: 64rem;
+}
+.barra-usuario {
+  margin-left: auto;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.barra-usuario button {
+  padding: 0.3rem 0.8rem;
+  background: var(--cor-superficie);
+  color: var(--cor-primaria);
+  border-color: var(--cor-superficie);
+}
+.gestao input[type='text'],
+.gestao input[type='password'],
+.gestao input[type='number'],
+.gestao input[type='date'],
+.gestao textarea,
+.gestao select {
+  width: 100%;
+  max-width: 40rem;
+  padding: 0.5rem;
+  font: inherit;
+  text-transform: none;
+  color: var(--cor-texto);
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda-campo);
+  border-radius: 6px;
+}
+.gestao input.cid {
+  text-transform: uppercase;
+}
+.gestao input[readonly] {
+  background: var(--cor-fundo);
+}
+.gestao textarea {
+  resize: vertical;
+}
+.gestao .campo.caixa {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.gestao .campo.caixa label {
+  font-weight: 400;
+  margin: 0;
+}
+.formulario-login {
+  max-width: 24rem;
+}
+
+/* Editor: seções e regras recolhíveis, campos em grade que vira uma coluna em tela estreita. */
+.secao,
+.regra {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  margin: 0.75rem 0;
+  padding: 0.2rem 1rem;
+}
+.secao > summary,
+.regra > summary {
+  cursor: pointer;
+  padding: 0.55rem 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.secao[open] > summary,
+.regra[open] > summary {
+  border-bottom: 1px solid var(--cor-borda);
+}
+.secao[open],
+.regra[open] {
+  padding-bottom: 1rem;
+}
+.codigo-regra {
+  color: var(--cor-primaria);
+  font-weight: 700;
+}
+.regra .selo {
+  margin-left: 0.5rem;
+  font-weight: 400;
+}
+.selo.validada {
+  background: var(--cor-ok-fundo);
+  color: var(--cor-ok-texto);
+}
+.grade,
+.exigencia-edicao {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 0 1rem;
+}
+.grade > *,
+.exigencia-edicao > * {
+  min-width: 0;
+}
+.grade > .largo,
+.exigencia-edicao > .largo {
+  grid-column: 1 / -1;
+}
+.grupo-edicao {
+  margin: 0.75rem 0 0;
+  border-style: dashed;
+  min-width: 0;
+}
+.exigencia-edicao {
+  border-left: 4px solid var(--cor-borda);
+  padding-left: 0.75rem;
+  margin: 0.75rem 0 0;
+}
+.linha-edicao {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.linha-edicao .campo {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.linha-edicao button {
+  margin-bottom: 0.5rem;
+}
+.acoes-regra {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.75rem;
+}
+button.perigo {
+  color: var(--cor-pendencia-texto);
+  border-color: var(--cor-pendencia-texto);
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.conteudo-editor {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  min-width: 0;
+}
+.problemas h3 {
+  color: var(--cor-pendencia-texto);
+}
+.lista-problemas {
+  background: var(--cor-pendencia-fundo);
+  color: var(--cor-pendencia-texto);
+  border-radius: 8px;
+  padding: 0.6rem 0.9rem 0.6rem 2rem;
+  overflow-wrap: anywhere;
+}
+.acoes-editor {
+  justify-content: flex-start;
+  align-items: center;
+}
+.acoes-editor .nota {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Tabelas (versões e painel): rolam na horizontal em tela estreita (WCAG 1.4.10 permite em tabela). */
+.rolagem {
+  overflow-x: auto;
+  max-width: 100%;
+}
+.tabela {
+  border-collapse: collapse;
+  width: 100%;
+  background: var(--cor-superficie);
+}
+.tabela caption {
+  text-align: left;
+  color: var(--cor-texto-suave);
+  padding: 0.3rem 0;
+}
+.tabela th,
+.tabela td {
+  border: 1px solid var(--cor-borda);
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+  vertical-align: top;
+}
+/* Código de regra (CAR-01) não quebra no hífen. */
+.tabela td.codigo {
+  white-space: nowrap;
+}
+.tabela thead th {
+  background: var(--cor-obrigatoria-fundo);
+  color: var(--cor-obrigatoria-texto);
+}
+.tabela tr.publicada th[scope='row'] {
+  color: var(--cor-ok-texto);
+}
+.novo-rascunho {
+  margin-top: 1.5rem;
+  max-width: 28rem;
+}
+
+/* Painel do gestor */
+.filtros {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+.filtros .campo {
+  flex: 1 1 10rem;
+  margin: 0;
+}
+.indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+.indicador {
+  background: var(--cor-superficie);
+  border: 1px solid var(--cor-borda);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+}
+.indicador dt {
+  color: var(--cor-texto-suave);
+}
+.indicador dd {
+  margin: 0.2rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--cor-primaria);
+}
+.indicador dd.nota {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--cor-texto-suave);
+}
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
