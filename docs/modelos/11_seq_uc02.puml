@@ -6,9 +6,11 @@ hide footbox
 
 actor "Profissional\nda APS" as P
 participant ":TelaChecklist" as TC <<boundary>>
+participant ":TelaRelatorio" as TR <<boundary>>
 participant ":Controlador\nVerificacao" as CV <<control>>
 participant ":Encaminhamento" as EN <<entity>>
-participant ":TelaRelatorio" as TR <<boundary>>
+participant ":Registro\nAnonimo" as RA <<control>>
+participant ":Servico\nVerificacoes" as SV <<control>>
 
 loop para cada item que o profissional marca [RF009]
   P -> TC : marcarItem(idItem, atendido)
@@ -26,6 +28,18 @@ activate TC
 TC -> CV : verificar()
 activate CV
 ref over CV, EN : sd AvaliarEGerarRelatorio(enc)
+CV -> RA : relatorioGerado(evento)
+activate RA
+note over RA, SV
+  Observer (MOD-12): assinou o
+  controlador com assinar(observador).
+  ResumoAnonimo só com códigos do
+  catálogo, sem CID [RF012, RNF004]
+end note
+RA -> SV : registrar(resumo)
+note over SV : servidor: confere com a\nversão do catálogo e\nguarda só o dia
+RA --> CV
+deactivate RA
 CV --> TC : rel
 deactivate CV
 TC -> TR : exibir(rel)
@@ -33,4 +47,5 @@ activate TR
 TR --> P : relatório de completude [RF005]
 deactivate TR
 deactivate TC
+note over P, CV : se o envio do resumo falhar, o relatório sai igual
 @enduml

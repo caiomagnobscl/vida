@@ -1,0 +1,51 @@
+@startuml
+!include style.puml
+skinparam defaultFontSize 11
+skinparam SequenceMessageAlign left
+hide footbox
+
+actor "Gestor" as G
+participant ":TelaLogin" as TL <<boundary>>
+participant ":TelaPainel" as TP <<boundary>>
+participant ":Controlador\nGestao" as CG <<control>>
+participant ":Servico\nAutenticacao" as SA <<control>>
+participant ":Servico\nVerificacoes" as SV <<control>>
+
+G -> TL : entrar()
+activate TL
+TL -> CG : entrar(login, senha)
+activate CG
+CG -> SA : entrar(credenciais)
+activate SA
+SA --> CG : usuário GESTOR; sessão em\ncookie HttpOnly [RNF008]
+deactivate SA
+CG --> TL : usuário
+deactivate CG
+TL --> G : painel dos\núltimos 30 dias
+deactivate TL
+
+G -> TP : atualizar(filtros)
+activate TP
+alt data "De" depois de "Até"
+  TP --> G : mensagem;\nnada é consultado
+else período válido
+  TP -> CG : painel(filtros)
+  activate CG
+  CG -> SV : painel(consulta)
+  activate SV
+  note right of SV
+    valida o período (até 366 dias)
+    e agrega os resumos anônimos
+    por rodada: verificações,
+    encaminhamentos, corrigidos
+    antes do envio, pendências e
+    cobertura [RF013, RNF004]
+  end note
+  SV --> CG : totais, pendências\ne cobertura
+  deactivate SV
+  CG --> TP : dados
+  deactivate CG
+  TP --> G : indicadores e\ntabelas do período
+end
+deactivate TP
+@enduml

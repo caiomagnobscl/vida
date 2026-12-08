@@ -8,10 +8,18 @@ start
 if (CID é genérico? [RN02]) then (sim)
   :Registrar Achado CID_GENERICO\n(bloqueante);
 else (não)
+  if (existe regra específica para o CID?) then (não)
+    :Registrar Achado CID_SEM_REGRA\n(aviso, não bloqueante);
+  else (sim)
+  endif
 endif
-if (existe regra específica para o CID?) then (não)
-  :Registrar Achado CID_SEM_REGRA\n(aviso, não bloqueante);
-else (sim)
+if (alguma regra aplicável tem status PROVISORIA?) then (sim)
+  :Registrar Achado REGRA_PROVISORIA\n(aviso, não bloqueante);
+else (VALIDADA ou transcrição direta)
+endif
+if (alguma regra da especialidade não tem grupos de exigências?) then (sim)
+  :Registrar Achado REGRA_SEM_EXIGENCIA\n(aviso, não bloqueante);
+else (não)
 endif
 while (há GrupoDeExigencias não avaliado?) is (sim)
   :Selecionar o próximo grupo G;

@@ -28,7 +28,12 @@ class RegraDoProtocolo <<entity>> {
   indicacao : String
   abrangencia : Abrangencia
   cidsAbrangidos : String [*]
+  excecoes : String [*]
   paginaNoProtocolo : Integer
+  observacao : String
+  status : StatusDaRegra
+  validadaEm : Date
+  validadaPor : String
 }
 class GrupoDeExigencias <<entity>> {
   modo : ModoDeSatisfacao
@@ -62,6 +67,29 @@ class Achado <<entity>> {
   bloqueante : Boolean
   mensagem : String
 }
+class VersaoDoCatalogo <<entity>> {
+  numero : String
+  situacao : SituacaoDaVersao
+  criadaEm : DateTime
+  atualizadaEm : DateTime
+  publicadaEm : DateTime
+  substituirConteudo(catalogo, autor)
+  publicar(conferente)
+  descartar()
+}
+class UsuarioDaGestao <<entity>> {
+  login : String
+  nome : String
+  perfil : PerfilDeAcesso
+}
+class ResumoAnonimo <<entity>> {
+  rodada : String
+  versaoCatalogo : String
+  especialidade : String
+  regras : String [*]
+  situacao : SituacaoDoRelatorio
+  achados : AchadoAnonimo [*]
+}
 
 Protocolo "1" -down- "1" CatalogoDeRegras : fundamenta >
 CatalogoDeRegras "1" *-down- "1..*" RegraDoProtocolo : contém >
@@ -75,4 +103,9 @@ Encaminhamento "1" *-down- "0..*" ItemDoChecklist : compõe-se de >
 RelatorioDeCompletude "1" *-down- "0..*" Achado : contém >
 ItemDoChecklist "0..*" -left- "1" Exigencia : representa >
 Achado "0..*" -left- "0..*" ItemDoChecklist : refere-se a >
+
+CatalogoDeRegras "1" -right- "1" VersaoDoCatalogo : retratado em >
+UsuarioDaGestao "1" -left- "0..*" VersaoDoCatalogo : altera >
+UsuarioDaGestao "0..1" -left- "0..*" VersaoDoCatalogo : publica >
+RelatorioDeCompletude "1" -right- "0..1" ResumoAnonimo : resume-se em >
 @enduml

@@ -3,18 +3,82 @@
 hide empty members
 skinparam ClassFontSize 11
 skinparam ClassAttributeFontSize 10
-skinparam nodesep 40
-skinparam ranksep 46
+skinparam nodesep 22
+skinparam ranksep 44
 
+class TelaLogin <<boundary>> {
+  entrar()
+}
+class TelaVersoes <<boundary>> {
+  exibir(container, aviso)
+}
+class EditorCatalogo <<boundary>> {
+  exibir(container, dados, opcoes)
+  salvar()
+  publicar()
+  descartar()
+  alteracoesNaoSalvas() : CatalogoDeRegras
+}
+class TelaPainel <<boundary>> {
+  exibir(container)
+  atualizar(filtros)
+}
 class InterfaceManutencao <<boundary>> {
   validarCatalogo(caminho)
+}
+
+class ControladorGestao <<control>> {
+  sessaoAtual() : UsuarioDaGestao
+  entrar(login, senha) : UsuarioDaGestao
+  sair()
+  listarVersoes() : VersaoDoCatalogo [*]
+  abrirVersao(id) : VersaoDoCatalogo
+  criarRascunho(numero) : VersaoDoCatalogo
+  salvarRascunho(id, catalogo) : VersaoDoCatalogo
+  publicar(id) : VersaoDoCatalogo
+  descartar(id)
+  painel(filtros)
+  validar(catalogo) : String [*]
+}
+class ServicoAutenticacao <<control>> {
+  entrar(credenciais) : UsuarioDaGestao
+  sair(token)
+}
+class ServicoCatalogo <<control>> {
+  catalogoPublicado() : CatalogoDeRegras
+  criarRascunho(pedido) : VersaoDoCatalogo
+  salvarRascunho(pedido) : VersaoDoCatalogo
+  publicar(pedido) : VersaoDoCatalogo
+  descartar(pedido)
+}
+class ServicoVerificacoes <<control>> {
+  registrar(resumo : ResumoAnonimo)
+  painel(consulta)
 }
 class CarregadorCatalogo <<control>> {
   carregar(caminho) : CatalogoDeRegras
   validarEsquema(conteudo) : String [*]
 }
-class CatalogoDeRegras <<entity>>
 
-InterfaceManutencao "1" -right- "1" CarregadorCatalogo : aciona >
+class UsuarioDaGestao <<entity>>
+class VersaoDoCatalogo <<entity>>
+class CatalogoDeRegras <<entity>>
+class ResumoAnonimo <<entity>>
+
+TelaLogin "1" -down- "1" ControladorGestao
+TelaVersoes "1" -down- "1" ControladorGestao
+EditorCatalogo "1" -down- "1" ControladorGestao
+TelaPainel "1" -down- "1" ControladorGestao
+TelaVersoes "1" -right- "0..1" EditorCatalogo : abre >
+
+ControladorGestao ..> ServicoAutenticacao : <<use>> (sessão)
+ControladorGestao ..> ServicoCatalogo : <<use>> (versões)
+ControladorGestao ..> ServicoVerificacoes : <<use>> (painel)
+
+ServicoAutenticacao "1" -down- "0..*" UsuarioDaGestao : autentica >
+ServicoCatalogo "1" -down- "0..*" VersaoDoCatalogo : mantém >
+ServicoVerificacoes "1" -down- "0..*" ResumoAnonimo : registra e agrega >
+
+InterfaceManutencao "1" -down- "1" CarregadorCatalogo : aciona >
 CarregadorCatalogo ..> CatalogoDeRegras : <<instantiate>>
 @enduml

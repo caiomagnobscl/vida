@@ -27,6 +27,7 @@ class PainelFundamentacao <<boundary>> {
 }
 
 class ControladorVerificacao <<control>> {
+  assinar(observador)
   iniciar(especialidade)
   validarFormatoCID(codigo) : Boolean
   informarCID(codigo) : SituacaoDoCID
@@ -35,6 +36,8 @@ class ControladorVerificacao <<control>> {
   verificar() : RelatorioDeCompletude
   obterFundamentacao(idExigencia) : String
   exportar() : String
+  reiniciar()
+  etapaMaxima() : String
 }
 class MotorDeRegras <<control>> {
   avaliar(enc, regras) : Achado [*]
@@ -43,10 +46,15 @@ class MotorDeRegras <<control>> {
 class ServicoExportacao <<control>> {
   gerarTexto(rel) : String
 }
+class RegistroAnonimo <<control>> {
+  relatorioGerado(evento)
+}
+class ServicoVerificacoes <<control>>
 
 class Encaminhamento <<entity>>
 class CatalogoDeRegras <<entity>>
 class RelatorioDeCompletude <<entity>>
+class ResumoAnonimo <<entity>>
 
 TelaSelecao "1" -down- "1" ControladorVerificacao
 TelaChecklist "1" -down- "1" ControladorVerificacao
@@ -63,4 +71,7 @@ ControladorVerificacao ..> CatalogoDeRegras : <<use>>
 MotorDeRegras ..> Encaminhamento : <<use>>
 ServicoExportacao ..> RelatorioDeCompletude : <<use>>
 ControladorVerificacao ..> RelatorioDeCompletude : <<instantiate>>
+ControladorVerificacao "1" -down- "0..*" RegistroAnonimo : notifica (Observer) >
+RegistroAnonimo ..> ResumoAnonimo : <<instantiate>>
+RegistroAnonimo ..> ServicoVerificacoes : <<use>>
 @enduml

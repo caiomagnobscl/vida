@@ -2,21 +2,50 @@
 !include style.puml
 skinparam defaultFontSize 11
 hide empty description
-state "T1\nSeleção de especialidade e CID" as T1
-state "T2\nChecklist e confirmação de itens" as T2
-state "T3\nRelatório de completude" as T3
-state "T4\nFundamentação (painel)" as T4
 
-[*] --> T1
-T1 --> T1 : informarCID(c)\n[formato inválido ou CID genérico] / aviso
-T1 --> T2 : solicitarChecklist()\n[CID com formato válido]
-T2 --> T1 : voltar
-T2 --> T3 : solicitarVerificacao()
-T2 --> T4 : abrirFundamentacao(id)
-T3 --> T2 : corrigir agora
-T3 --> T4 : abrirFundamentacao(id)
-T3 --> T3 : solicitarExportacao() / baixar texto
-T3 --> T1 : novo encaminhamento
-T4 --> T2 : fechar() [origem = T2]
-T4 --> T3 : fechar() [origem = T3]
+state "Verificador (index.html, sem login)" as VER {
+  state "T1\nEspecialidade e CID" as T1
+  state "T2\nChecklist e itens" as T2
+  state "T3\nRelatório de completude" as T3
+  state "T4\nFundamentação (painel)" as T4
+
+  [*] --> T1
+  T1 --> T1 : informarCID(c)\n[inválido ou genérico] / aviso
+  T1 --> T2 : solicitarChecklist()\n[formato válido]
+  T2 --> T1 : voltar (ou Voltar do\nnavegador) / dados mantidos
+  T2 --> T3 : solicitarVerificacao()
+  T2 --> T4 : abrirFundamentacao(id)
+  T3 --> T2 : corrigir agora\n(ou Voltar do navegador)
+  T3 --> T4 : abrirFundamentacao(id)
+  T3 --> T3 : solicitarExportacao()\n/ baixar texto
+  T3 --> T1 : novo encaminhamento\n/ reiniciar()
+  T4 --> T2 : fechar() [origem = T2]
+  T4 --> T3 : fechar() [origem = T3]
+  note bottom of T4
+    Cada tela é uma entrada do histórico do navegador
+    (só o nome da etapa vai na URL). Avançar só mostra
+    a tela se o estado dela existe (etapaMaxima());
+    F5 recomeça em T1.
+  end note
+}
+
+state "Área de gestão (gestao.html, com login)" as GES {
+  state "G1\nLogin" as G1
+  state "G2\nVersões do catálogo" as G2 : entry / exibir(container, aviso)
+G2 : (lista com listarVersoes())
+  state "G3\nEditor do rascunho" as G3 : alteração / validar(catalogo)
+  state "G4\nPainel de completude" as G4
+
+  [*] --> G1 : sessaoAtual() = nenhuma
+  G1 --> G2 : entrar()\n[MANTENEDOR]
+  G1 --> G4 : entrar()\n[GESTOR]
+  G2 --> G3 : criarRascunho(numero)\nou abrirVersao(id)
+  G3 --> G3 : salvar() / publicar()\n[recusado: mesma pessoa]
+  G3 --> G2 : publicar() [outra pessoa],\n descartar() ou voltar
+  G4 --> G4 : atualizar(filtros)
+  G2 --> G1 : sair()
+  G4 --> G1 : sair()
+  G3 --> G1 : sessão expirada / guarda as\n alteracoesNaoSalvas()
+}
+VER -[hidden]down-> GES
 @enduml
