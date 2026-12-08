@@ -1,0 +1,25 @@
+@startuml
+!include <C4/C4_Container>
+skinparam dpi 190
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+LAYOUT_TOP_DOWN()
+
+Person(prof, "Profissional da APS", "Usuário principal (sem login)")
+Person(mant, "Mantenedor do catálogo", "Equipe do projeto (login)")
+Person(gest, "Gestor", "STK04 (login)")
+
+System_Boundary(vida, "VIDA") {
+  Container(ver, "Verificador", "HTML, CSS e JavaScript (MVC) — index.html", "Telas T1–T4. O encaminhamento\nfica só na memória; sai só o\nresumo anônimo (ADR-03, ADR-10)")
+  Container(ges, "Área de gestão", "HTML, CSS e JavaScript — gestao.html", "Login, versões, editor do catálogo\ne painel de completude")
+  Container(api, "Servidor do VIDA", "Node.js ≥ 22.13 (node:http), sem pacotes", "API /api/*, arquivos de src/,\nsessão em cookie HttpOnly,\nCSP por cabeçalho")
+  ContainerDb(db, "Banco", "SQLite (node:sqlite) — servidor/dados/vida.db", "Versões do catálogo (1.1.0 na\ncarga inicial), contas da gestão\ne estatística anônima")
+}
+
+Rel(prof, ver, "Usa", "navegador")
+Rel(mant, ges, "Edita e publica o catálogo", "navegador")
+Rel(gest, ges, "Consulta o painel", "navegador")
+Rel(ver, api, "GET /api/catalogo;\nPOST /api/verificacoes", "JSON/HTTP, mesma origem")
+Rel(ges, api, "Sessão, versões, painel", "JSON/HTTP + cookie")
+Rel_R(api, db, "Lê e grava", "SQL")
+@enduml

@@ -1,0 +1,139 @@
+@startuml
+!include style.puml
+set separator none
+skinparam defaultFontSize 11
+title Modelo relacional do VIDA (servidor/banco/schema.sql, ADR-10)
+
+package "1. Acesso (perfis MANTENEDOR e GESTOR)" {
+  entity usuario {
+    * id : INTEGER <<PK>>
+    --
+    * login : TEXT <<único>>
+    * nome : TEXT
+    * perfil : MANTENEDOR | GESTOR
+    * sal : TEXT
+    * hash_senha : TEXT (scrypt)
+    * ativo : 0 | 1
+  }
+  entity sessao {
+    * token_hash : TEXT <<PK>> (SHA-256)
+    --
+    * usuario_id : <<FK>>
+    * expira_em : INTEGER (ms)
+  }
+}
+
+package "2. Catálogo de regras (cada versão é um retrato completo)" {
+  entity protocolo {
+    * id : INTEGER <<PK>>
+    --
+    * nome, edicao, ano, orgao_emissor
+  }
+  entity versao_catalogo {
+    * id : INTEGER <<PK>>
+    --
+    * numero : TEXT x.y.z <<único>>
+    * situacao : RASCUNHO | PUBLICADA | ARQUIVADA
+    * protocolo_id : <<FK>>
+    transcricao : TEXT
+    * generico_trecho, generico_pagina
+    lista_completa : 0 | 1
+    * criada_em / criada_por
+    * atualizada_em / atualizada_por
+    publicada_em / publicada_por
+  }
+  entity especialidade {
+    * id : INTEGER <<PK>>
+    --
+    * versao_id : <<FK>>
+    * ordem, nome
+  }
+  entity cid_generico {
+    * (versao_id, ordem) <<PK>>
+    --
+    * padrao : CID ou faixa
+  }
+  entity regra {
+    * id : INTEGER <<PK>>
+    --
+    * versao_id : <<FK>>
+    * ordem, codigo, indicacao
+    * abrangencia : GERAL | ESPECIALIDADE
+    especialidade_id : <<FK composta>>
+    * pagina : > 0 (RNF006)
+    observacao
+    status : PROVISORIA | VALIDADA
+    validada_em, validada_por
+  }
+  entity criterio_cid {
+    * id : INTEGER <<PK>>
+    --
+    * (regra_id, versao_id) : <<FK>>
+    * ordem, padrao
+    * exclusao : 0 abrangido | 1 exceção
+  }
+  entity grupo_exigencias {
+    * id : INTEGER <<PK>>
+    --
+    * (regra_id, versao_id) : <<FK>>
+    * ordem
+    * modo : TODOS | AO_MENOS_UM
+  }
+  entity exigencia {
+    * id : INTEGER <<PK>>
+    --
+    * (grupo_id, versao_id) : <<FK>>
+    * ordem, codigo, descricao
+    * tipo : CAMPO_CLINICO | EXAME | DOCUMENTO
+    * carater : OBRIGATORIA | SE_DISPONIVEL
+    * trecho
+  }
+}
+
+package "3. Estatística anônima (PB12) — sem CID, sem paciente, sem profissional" {
+  entity verificacao {
+    * id : INTEGER <<PK>>
+    --
+    * rodada : UUID v4 aleatório
+    * ordem : 1, 2, ... na rodada
+    * dia : AAAA-MM-DD (sem hora)
+    * (especialidade_id, versao_id) : <<FK>>
+    * situacao : SEM_PENDENCIAS | COM_PENDENCIAS
+  }
+  entity verificacao_regra {
+    * (verificacao_id, regra_id) <<PK>>
+  }
+  entity achado {
+    * id : INTEGER <<PK>>
+    --
+    * verificacao_id : <<FK>>
+    * tipo : CID_GENERICO | CID_SEM_REGRA |
+    EXIGENCIA_NAO_ATENDIDA | RECOMENDACAO_NAO_ATENDIDA
+    exigencia_id : <<FK>> (só nos dois últimos tipos)
+  }
+}
+
+usuario ||--o{ sessao
+usuario |o--o{ versao_catalogo : cria / altera / publica
+protocolo ||--o{ versao_catalogo
+versao_catalogo ||--o{ especialidade
+versao_catalogo ||--o{ cid_generico
+versao_catalogo ||--o{ regra
+especialidade |o--o{ regra : só se ESPECIALIDADE
+regra ||--o{ criterio_cid
+regra ||--o{ grupo_exigencias
+grupo_exigencias ||--|{ exigencia
+especialidade ||--o{ verificacao
+verificacao ||--o{ verificacao_regra
+regra ||--o{ verificacao_regra
+verificacao ||--o{ achado
+exigencia |o--o{ achado
+
+note bottom of versao_catalogo
+  Garantido pelo próprio banco:
+  • no máximo 1 PUBLICADA e 1 RASCUNHO (índices únicos parciais);
+  • versão PUBLICADA/ARQUIVADA não muda (gatilhos em todas as tabelas);
+  • publicada_por <> atualizada_por (dupla conferência);
+  • RN06: exigências de um grupo com o mesmo caráter (gatilho).
+end note
+@enduml

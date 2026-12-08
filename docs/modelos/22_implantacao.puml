@@ -1,0 +1,38 @@
+@startuml
+!include style.puml
+skinparam componentStyle rectangle
+skinparam nodeBackgroundColor #F4F8FC
+skinparam nodeBorderColor #17365D
+skinparam artifactBackgroundColor #FFFFFF
+skinparam artifactBorderColor #2F75B5
+skinparam databaseBackgroundColor #FFFFFF
+skinparam databaseBorderColor #2F75B5
+top to bottom direction
+
+node "Repositório GitHub" as repo {
+  artifact "main: src/, servidor/, tests/, docs/" as main
+}
+node "Computador da equipe ou da demonstração" as pc {
+  node "Node.js ≥ 22.13 — npm start\n(servidor/iniciar.js, 127.0.0.1:3000)" as srv {
+    artifact "servidor/: API, serviços,\nrepositórios e arquivos de src/" as api
+    database "servidor/dados/vida.db\n(SQLite; criado no 1º uso)" as db
+  }
+  node "Navegador (Chrome ou Firefox)" as nav {
+    artifact "index.html — verificador\n(estado só em memória)" as ver
+    artifact "gestao.html — área de gestão\n(cookie de sessão HttpOnly)" as ges
+  }
+  node "Node.js — testes (pasta tests/)" as nodejs {
+    artifact "npm test: node:test + jsdom;\nservidor de teste com banco em memória" as t
+  }
+}
+
+main --> srv : clone ou Download ZIP
+main --> t : clone ou Download ZIP
+api --> db : SQL
+srv --> ver : HTTP local (arquivos e /api)
+srv --> ges : HTTP local (arquivos e /api)
+note bottom of ver
+  Do verificador sai só o resumo anônimo
+  (sem CID); nada fica no navegador (ADR-10)
+end note
+@enduml
