@@ -1,0 +1,20 @@
+@startuml
+!include <C4/C4_Context>
+skinparam dpi 190
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 11
+LAYOUT_TOP_DOWN()
+
+Person(prof, "Profissional da APS", "Prepara encaminhamentos eletivos\n(usuário principal, sem login)")
+Person(mant, "Mantenedor do catálogo", "Equipe: edita as regras na área\nde gestão; outra pessoa publica")
+Person(gest, "Gestor", "Gestão municipal/estadual (STK04):\nacompanha a completude")
+System(vida, "VIDA", "Confere a completude declarada\nde um encaminhamento.\nSem dados de paciente; só\nestatística anônima (ADR-10)")
+System_Ext(prot, "Protocolo de Acesso à Regulação", "SES-SE/SMS Aracaju, 4ª ed. (2025)\nFonte pública das regras")
+System_Ext(reg, "Sistema de regulação oficial", "SISREG, e-SUS Regulação ou local\nSem integração (RST02, D03)")
+
+Rel(prof, vida, "Informa especialidade e CID,\ndeclara itens e lê o relatório")
+Rel(prof, reg, "Envia a solicitação\n(fora do VIDA)")
+Rel(mant, prot, "Transcreve regra, trecho e página")
+Rel(mant, vida, "Edita e publica versões\ndo catálogo (com login)")
+Rel(gest, vida, "Consulta o painel de\ncompletude (com login)")
+@enduml

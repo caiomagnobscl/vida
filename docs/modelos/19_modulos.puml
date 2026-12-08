@@ -1,0 +1,42 @@
+@startuml
+!include style.puml
+skinparam componentStyle rectangle
+skinparam defaultFontSize 11
+skinparam packageStyle rectangle
+top to bottom direction
+skinparam ranksep 45
+skinparam nodesep 30
+title Visão de módulos gerada do código: 32 módulos no navegador e 20 no servidor; 0 ciclos
+package "Navegador — src/js\n(sem dependências externas)" as NAV {
+  rectangle "**Composição (raízes)** (5)\napp, app-gestao, config,\ngestao, main" as f_raiz
+  rectangle "**views** (View) (12)\ndom, falha-de-carga,\ninterface-manutencao,\npainel-fundamentacao,\ntela-checklist, tela-relatorio,\ntela-selecao; gestao/campos,\ngestao/editor-catalogo,\ngestao/tela-login,\ngestao/tela-painel,\ngestao/tela-versoes" as f_views
+  rectangle "**controllers** (Controller) (4)\ncarregador-catalogo,\ncontrolador-gestao,\ncontrolador-verificacao,\nregistro-anonimo" as f_controllers
+  rectangle "**models** (Model) (11)\ncatalogo, cid, edicao-catalogo,\nencaminhamento, enums, erros,\nesquema-catalogo,\nmotor-de-regras, relatorio,\nresumo-anonimo,\nservico-exportacao" as f_models
+}
+package "Servidor — servidor/\n(só módulos node:)" as SRV {
+  rectangle "**Raiz do servidor** (3)\naplicacao, config, iniciar" as s_raiz
+  rectangle "**http** (API e arquivos) (4)\narquivos-estaticos,\nprotocolo-http, rotas,\nservidor-http" as s_http
+  rectangle "**servicos** (casos de uso) (9)\ncarga-inicial, datas, erros,\nlimitador, senhas,\nservico-autenticacao,\nservico-catalogo,\nservico-verificacoes,\nvalidar-resumo" as s_servicos
+  rectangle "**repositorios** (SQL) (3)\nrepositorio-catalogo,\nrepositorio-usuarios,\nrepositorio-verificacoes" as s_repositorios
+  rectangle "**banco** (1)\nconexao e migração" as s_banco
+}
+f_raiz --> f_views : 11
+f_raiz --> f_controllers : 5
+f_controllers --> f_models : 10
+f_raiz --> f_models : 2
+f_views --> f_models : 7
+s_raiz --> s_repositorios : 3
+s_raiz --> s_servicos : 6
+s_raiz --> s_http : 2
+s_http --> s_servicos : 4
+s_raiz --> s_banco : 1
+s_repositorios --> s_banco : 2
+s_servicos --> f_models : 5
+s_servicos --> s_repositorios : 2
+note bottom of s_banco
+  11 imports de módulos nativos:
+  node:crypto, node:fs,
+  node:fs/promises, node:http,
+  node:path, node:sqlite
+end note
+@enduml
