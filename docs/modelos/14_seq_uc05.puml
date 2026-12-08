@@ -4,25 +4,78 @@ skinparam defaultFontSize 11
 skinparam SequenceMessageAlign left
 hide footbox
 
-actor "Mantenedor\ndo catálogo" as M
-participant ":Interface\nManutencao" as IM <<boundary>>
-participant ":Carregador\nCatalogo" as CC <<control>>
-participant ":Catalogo\nDeRegras" as CR <<entity>>
+actor "Mantenedor\n(autor)" as M
+actor "Mantenedor\n(conferente)" as C
+participant ":Editor\nCatalogo" as EC <<boundary>>
+participant ":Controlador\nGestao" as CG <<control>>
+participant ":Servico\nCatalogo" as SC <<control>>
+participant ":VersaoDo\nCatalogo" as VC <<entity>>
 
-M -> IM : validarCatalogo(caminho)
-activate IM
-IM -> CC : carregar(caminho)
-activate CC
-CC -> CC : validarEsquema(conteudo)
-alt esquema inválido [RNF006]
-  CC --> IM : lista de erros (campo, regra, motivo)
-  IM --> M : catálogo rejeitado, com relatório de erros
-else esquema válido
-  create CR
-  CC -> CR : <<create>>
-  CC --> IM : catálogo carregado (versão)
-  IM --> M : catálogo válido e pronto para uso [RNF003]
+note over M, EC
+  rascunho criado a partir da versão
+  publicada (criarRascunho). Pelo terminal,
+  validarCatalogo(caminho) confere um arquivo
+  com o mesmo esquema: validarEsquema(conteudo)
+end note
+loop a cada alteração no formulário [RF011]
+  EC -> CG : validar(catalogo)
+  CG --> EC : problemas\n(campo, regra, motivo)
 end
-deactivate CC
-deactivate IM
+
+M -> EC : salvar()
+activate EC
+EC -> CG : salvarRascunho(id, catalogo)
+activate CG
+CG -> SC : salvarRascunho(pedido)
+activate SC
+alt esquema inválido [RNF006]
+  SC --> CG : 422 e lista de erros
+  CG --> EC : erros
+  EC --> M : não salvo;\nproblemas listados
+else esquema válido
+  SC -> VC : substituirConteudo(catalogo, autor)
+  SC --> CG : rascunho salvo
+  CG --> EC : versão
+  EC --> M : salvo (última\nalteração: autor)
+end
+deactivate SC
+deactivate CG
+deactivate EC
+
+M -> EC : publicar()
+activate EC
+EC -> CG : publicar(id)
+activate CG
+CG -> SC : publicar(pedido)
+activate SC
+SC --> CG : 409: a última\nalteração é do autor
+deactivate SC
+CG --> EC : erro
+deactivate CG
+EC --> M : dupla conferência:\noutra pessoa publica [RN08]
+deactivate EC
+
+C -> EC : publicar()
+activate EC
+EC -> CG : publicar(id)
+activate CG
+CG -> SC : publicar(pedido)
+activate SC
+SC -> VC : publicar(conferente)
+note over VC
+  anterior: PUBLICADA
+  → ARQUIVADA;
+  RASCUNHO → PUBLICADA
+  (imutável)
+end note
+SC --> CG : versão publicada
+deactivate SC
+CG --> EC : versão
+deactivate CG
+EC --> C : versão publicada
+deactivate EC
+note over EC, VC
+  o verificador usa a nova versão no próximo carregamento:
+  carregar(caminho) lê GET /api/catalogo = catalogoPublicado() [RNF003]
+end note
 @enduml

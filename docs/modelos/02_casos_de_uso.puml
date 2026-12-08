@@ -5,6 +5,7 @@ skinparam nodesep 24
 skinparam ranksep 60
 actor "Profissional\nda APS" as P
 actor "Mantenedor\ndo catálogo" as M
+actor "Gestor" as G
 
 rectangle "VIDA — Verificador Inteligente de Dados Assistenciais" {
   usecase "UC-02\nVerificar completude\ndo encaminhamento" as UC2
@@ -12,6 +13,7 @@ rectangle "VIDA — Verificador Inteligente de Dados Assistenciais" {
   usecase "UC-03\nConsultar fundamentação\nde uma exigência" as UC3
   usecase "UC-04\nExportar relatório\nde completude" as UC4
   usecase "UC-05\nAtualizar catálogo\nde regras" as UC5
+  usecase "UC-06\nConsultar painel\nde completude" as UC6
 }
 
 P -- UC2
@@ -19,6 +21,9 @@ P -- UC1
 P -- UC3
 P -- UC4
 UC5 -- M
+UC6 -- G
+UC2 -[hidden]- UC5
+UC2 -[hidden]- UC6
 
 UC2 ..> UC1 : <<include>>
 UC3 ..> UC2 : <<extend>>
